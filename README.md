@@ -32,4 +32,35 @@ FastAPI · Redis · Prometheus + Grafana · OpenTelemetry · vLLM · Locust / k6
 
 ## Status
 
-Week 0 — scaffolding.
+Week 1 — FastAPI gateway scaffold with mock non-streaming and SSE streaming responses.
+
+## Run locally
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+uvicorn app.main:app --reload
+```
+
+Then open `http://127.0.0.1:8000/docs`, or send a request:
+
+```bash
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"mock-1","messages":[{"role":"user","content":"hello"}]}'
+```
+
+Add `"stream":true` to observe OpenAI-style server-sent events ending in
+`data: [DONE]`.
+
+## Your Week 1 implementation targets
+
+1. Implement model behavior in `app/workers/mock.py` without changing the HTTP layer.
+2. Replace `_count_tokens` in `app/services/chat.py` with a real tokenizer.
+3. Decide how `max_tokens`, `stop`, and `finish_reason` should interact, then add tests.
+
+The schemas intentionally support only a small, explicit subset of the OpenAI Chat
+Completions format. Unsupported fields fail validation instead of being silently
+ignored. Tool calls, multimodal content, multiple choices, authentication, and the
+newer Responses API are later exercises.
